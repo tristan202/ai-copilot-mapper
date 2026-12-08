@@ -13,9 +13,22 @@
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU2RkU3NTUwQjBFMDY5OUUKUldTZWFlQ3dVSFgrNWx2eHRSUUp6SU5ENGV5MWtzSUh4OXpMWm9vZXljbkJXMWRPc3pBd0UvUXEK",
+      "endpoints": ["https://github.com/tristan202/ai-copilot-mapper-tauri/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "icon": ["icons/icon.ico"]
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
   }
 }

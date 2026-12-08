@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Brugerfladen må kalde appens egne kommandoer og lytte efter hændelser",
+  "description": "Brugerfladen må kalde appens egne kommandoer, lytte efter hændelser, søge efter opdateringer og sætte titellinjens tema",
   "webviews": ["ui"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default", "core:window:allow-set-theme"]
 }

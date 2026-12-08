@@ -38,6 +38,10 @@
 
     onShow: (fn) => listen('ui:show', (e) => fn(e.payload)),
     setTray: (text) => call('set_tray', { text }),
+    // Update-objekt (med downloadAndInstall) eller null; læser latest.json på den nyeste GitHub-udgivelse
+    checkUpdate: async () => {
+      try { return { value: await window.__TAURI__.updater.check() }; } catch (e) { return { error: String(e?.message || e) }; }
+    },
 
     // AI-siden ligger som en webview oven på #view
     view: {

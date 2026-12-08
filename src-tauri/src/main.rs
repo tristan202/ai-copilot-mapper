@@ -329,6 +329,8 @@ fn main() {
         // Kun én instans ad gangen – en ny start henter det kørende vindue frem
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_window(app, None)))
         .plugin(tauri_plugin_opener::init())
+        // Brugerfladen søger efter opdateringer via window.__TAURI__.updater (latest.json på GitHub)
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .plugin(
             tauri_plugin_window_state::Builder::default()

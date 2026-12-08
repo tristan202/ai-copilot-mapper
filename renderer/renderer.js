@@ -1,4 +1,4 @@
-/* global I18N, Hotkey, api */
+/* global I18N, Hotkey, Theme, api */
 'use strict';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -88,12 +88,14 @@ function select(id, open = false) {
 }
 
 // ---------- Beskeder og dialoger ----------
-function toast(text, kind = '') {
+// ms = 0: bliver stående (fx mens en opdatering hentes); den returnerede besked kan ændres
+function toast(text, kind = '', ms = kind === 'error' ? 7000 : 3500) {
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
   el.textContent = text;
   $('#toasts').append(el);
-  setTimeout(() => el.remove(), kind === 'error' ? 7000 : 3500);
+  if (ms) setTimeout(() => el.remove(), ms);
+  return el;
 }
 
 let modalResolve = null;
@@ -137,6 +139,36 @@ function stopRecording() {
   api.cancelRecord();
 }
 
+// ---------- Opdateringer (samme forløb som Torrentry) ----------
+// Ved start og hver 12. time; manual = "Søg efter opdateringer nu" i Indstillinger
+let updateAsked = false;
+async function checkUpdate(manual = false) {
+  if (!manual && updateAsked) return;
+  const r = await api.checkUpdate();
+  if (r.error) { if (manual) toast(tr('UpdFailed', { x: r.error }), 'error'); return; }
+  const u = r.value;
+  if (!u) { if (manual) toast(plain('UpdNone')); return; }
+  updateAsked = true;
+  const go = await openModal({
+    title: tr('UpdTitle', { x: u.version }),
+    body: `<p>${esc(tr('UpdText'))}</p>`,
+    buttons: [{ label: plain('UpdLater'), v: null }, { label: plain('UpdGo'), v: 'go', cls: 'btn-primary' }],
+  });
+  if (go !== 'go') return;
+  const t = toast(tr('UpdLoading', { x: 0 }), '', 0);
+  let total = 0, got = 0;
+  try {
+    // Installeren lukker appen, opdaterer og starter den igen
+    await u.downloadAndInstall((ev) => {
+      if (ev.event === 'Started') total = ev.data.contentLength || 0;
+      if (ev.event === 'Progress') { got += ev.data.chunkLength; t.textContent = tr('UpdLoading', { x: total ? Math.round((got / total) * 100) : '…' }); }
+    });
+  } catch (e) {
+    t.remove();
+    toast(tr('UpdFailed', { x: String(e?.message || e) }), 'error');
+  }
+}
+
 function settingsDialog() {
   openModal({
     title: plain('MenuSettings'),
@@ -148,9 +180,17 @@ function settingsDialog() {
       </div>
       <p class="form-error" id="hk-error" hidden></p>
       <label class="check"><input type="checkbox" id="set-embedded" /> ${esc(tr('OpenEmbedded'))}</label>
-      <label class="check"><input type="checkbox" id="set-autostart" /> ${esc(tr('MenuAutoStart'))}</label>`,
+      <label class="check"><input type="checkbox" id="set-autostart" /> ${esc(tr('MenuAutoStart'))}</label>
+      <label class="check"><input type="checkbox" id="set-light" /> ${esc(tr('LightTheme'))}</label>
+      <div class="hotkey-row">
+        <span class="ver">AI Copilot Mapper ${esc(state.info.version)}</span>
+        <button type="button" class="btn" id="upd-check">${esc(plain('CheckNow'))}</button>
+      </div>`,
     buttons: [{ label: plain('BtnClose'), v: 'ok', cls: 'btn-primary' }],
   });
+  $('#set-light').checked = Theme.get() === 'light';
+  $('#set-light').onchange = (e) => Theme.set(e.target.checked ? 'light' : 'dark');
+  $('#upd-check').onclick = () => checkUpdate(true);
   const show = () => { $('#hk-show').textContent = hotkeyLabel(state.info.hotkey); $('#hk-show').className = ''; };
   const fail = (msg) => { $('#hk-error').textContent = msg; $('#hk-error').hidden = !msg; };
   const setHotkey = async (acc) => {
@@ -319,5 +359,7 @@ async function init() {
   $('#lang-select').value = I18N.lang;
   $('#app').classList.toggle('no-sidebar', !ui.sidebar);
   applyI18n(); // viser også den valgte tjeneste
+  setTimeout(checkUpdate, 5000);
+  setInterval(checkUpdate, 12 * 3600 * 1000);
 }
 init();
