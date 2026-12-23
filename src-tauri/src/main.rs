@@ -15,7 +15,7 @@ use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
 // (id, navn, url, gruppe); listen får en streg, hver gang gruppen skifter
-const BUILTIN: [(&str, &str, &str, u8); 11] = [
+const BUILTIN: [(&str, &str, &str, u8); 16] = [
     // Alsidige assistenter
     ("gemini", "Gemini", "https://gemini.google.com/", 1),
     ("chatgpt", "ChatGPT", "https://chatgpt.com/", 1),
@@ -30,6 +30,12 @@ const BUILTIN: [(&str, &str, &str, u8); 11] = [
     ("deepseek", "DeepSeek", "https://chat.deepseek.com/", 3),
     ("qwen", "Qwen", "https://chat.qwen.ai/", 3),
     ("kimi", "Kimi", "https://www.kimi.com/", 3),
+    // Billeder, video og musik
+    ("midjourney", "Midjourney", "https://www.midjourney.com/", 4),
+    ("ideogram", "Ideogram", "https://ideogram.ai/", 4),
+    ("runway", "Runway", "https://app.runwayml.com/", 4),
+    ("kling", "Kling", "https://kling.ai/app", 4),
+    ("suno", "Suno", "https://suno.com/", 4),
 ];
 
 // ---------- Lager ----------

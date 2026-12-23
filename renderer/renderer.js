@@ -11,7 +11,8 @@ const hostOf = (url) => { try { return new URL(url).host; } catch { return url; 
 const hotkeyLabel = (acc) => Hotkey.label(acc, tr('CopilotKey'));
 
 const GITHUB = 'https://github.com/tristan202/AI-CoPilot-Mapper';
-const COLORS = { gemini: '#5b8def', chatgpt: '#10a37f', claude: '#d97757', copilot: '#2bb3a3', grok: '#4b5370', perplexity: '#20808d', deepseek: '#4d6bfe', kimi: '#9b6cf0', mistral: '#e8590c', meta: '#0866ff', qwen: '#615ced' };
+const COLORS = { gemini: '#5b8def', chatgpt: '#10a37f', claude: '#d97757', copilot: '#2bb3a3', grok: '#4b5370', perplexity: '#20808d', deepseek: '#4d6bfe', kimi: '#9b6cf0', mistral: '#e8590c', meta: '#0866ff', qwen: '#615ced',
+  midjourney: '#3b5b8c', ideogram: '#c2418f', runway: '#5c6370', kling: '#1f8f5f', suno: '#d9480f' };
 
 function loadUi() { try { return JSON.parse(localStorage.getItem('aicm.ui')) || {}; } catch { return {}; } }
 const ui = { sidebar: true, ...loadUi() };
