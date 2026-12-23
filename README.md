@@ -6,7 +6,7 @@ Opens your favorite AI with the Windows Copilot key or your own hotkey. Built wi
 
 - Lives in the system tray. Closing the window hides it; Exit is in the tray menu.
 - The Copilot key (Win + Shift + F23) or a hotkey you record opens the selected AI, either in the built-in window or in your default browser.
-- Built-in: Gemini, ChatGPT, Claude, Copilot, Grok, Perplexity, DeepSeek and Kimi. Add your own services, including local ones such as `http://localhost:3000`.
+- Built-in, in three groups: general assistants (Gemini, ChatGPT, Claude, Mistral), web search and social media (Perplexity, Copilot, Grok, Meta AI) and open models (DeepSeek, Qwen, Kimi). Add your own services, including local ones such as `http://localhost:3000`.
 - Any service can be set to always open in your default browser (✎ → "Always open in browser").
 - Logins are kept between starts.
 - Pause the hotkey from the tray menu, start with Windows, 7 languages.

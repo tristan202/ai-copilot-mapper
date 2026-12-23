@@ -14,15 +14,22 @@ use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, Webv
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
-const BUILTIN: [(&str, &str, &str); 8] = [
-    ("gemini", "Gemini", "https://gemini.google.com/"),
-    ("chatgpt", "ChatGPT", "https://chatgpt.com/"),
-    ("claude", "Claude", "https://claude.ai/"),
-    ("copilot", "Copilot", "https://copilot.microsoft.com/"),
-    ("grok", "Grok", "https://grok.com/"),
-    ("perplexity", "Perplexity", "https://www.perplexity.ai/"),
-    ("deepseek", "DeepSeek", "https://chat.deepseek.com/"),
-    ("kimi", "Kimi", "https://www.kimi.com/"),
+// (id, navn, url, gruppe); listen får en streg, hver gang gruppen skifter
+const BUILTIN: [(&str, &str, &str, u8); 11] = [
+    // Alsidige assistenter
+    ("gemini", "Gemini", "https://gemini.google.com/", 1),
+    ("chatgpt", "ChatGPT", "https://chatgpt.com/", 1),
+    ("claude", "Claude", "https://claude.ai/", 1),
+    ("mistral", "Mistral", "https://chat.mistral.ai/", 1),
+    // Websøgning og sociale medier
+    ("perplexity", "Perplexity", "https://www.perplexity.ai/", 2),
+    ("copilot", "Copilot", "https://copilot.microsoft.com/", 2),
+    ("grok", "Grok", "https://grok.com/", 2),
+    ("meta", "Meta AI", "https://www.meta.ai/", 2),
+    // Åbne modeller
+    ("deepseek", "DeepSeek", "https://chat.deepseek.com/", 3),
+    ("qwen", "Qwen", "https://chat.qwen.ai/", 3),
+    ("kimi", "Kimi", "https://www.kimi.com/", 3),
 ];
 
 // ---------- Lager ----------
@@ -69,7 +76,7 @@ fn services(p: &Prefs) -> Vec<Value> {
     let ext = |id: &str| p.external.iter().any(|x| x == id);
     BUILTIN
         .iter()
-        .map(|(id, name, url)| json!({ "id": id, "name": name, "url": url, "external": ext(id) }))
+        .map(|(id, name, url, group)| json!({ "id": id, "name": name, "url": url, "group": group, "external": ext(id) }))
         .chain(p.custom.iter().map(|c| json!({ "id": c.id, "name": c.name, "url": c.url, "custom": true, "external": ext(&c.id) })))
         .collect()
 }

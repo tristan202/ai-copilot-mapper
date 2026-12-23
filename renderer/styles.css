@@ -76,6 +76,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .side-head span { flex: 1; }
 .side-head .icon-btn { padding: 1px 7px; font-size: 14px; line-height: 20px; }
 #ai-list { flex: 1; overflow-y: auto; padding: 2px 8px 12px; }
+#ai-list hr { border: 0; border-top: 1px solid var(--border); margin: 6px 8px; }
 .host-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; user-select: none; }
 .host-item:hover { background: var(--hover); }
 .host-item.selected { background: var(--raised); }

@@ -11,7 +11,7 @@ const hostOf = (url) => { try { return new URL(url).host; } catch { return url; 
 const hotkeyLabel = (acc) => Hotkey.label(acc, tr('CopilotKey'));
 
 const GITHUB = 'https://github.com/tristan202/AI-CoPilot-Mapper';
-const COLORS = { gemini: '#5b8def', chatgpt: '#10a37f', claude: '#d97757', copilot: '#2bb3a3', grok: '#4b5370', perplexity: '#20808d', deepseek: '#4d6bfe', kimi: '#9b6cf0' };
+const COLORS = { gemini: '#5b8def', chatgpt: '#10a37f', claude: '#d97757', copilot: '#2bb3a3', grok: '#4b5370', perplexity: '#20808d', deepseek: '#4d6bfe', kimi: '#9b6cf0', mistral: '#e8590c', meta: '#0866ff', qwen: '#615ced' };
 
 function loadUi() { try { return JSON.parse(localStorage.getItem('aicm.ui')) || {}; } catch { return {}; } }
 const ui = { sidebar: true, ...loadUi() };
@@ -28,7 +28,8 @@ function avatar(s) {
 }
 
 function renderList() {
-  $('#ai-list').innerHTML = state.info.services.map((s) => `
+  // Egne tjenester har ingen gruppe og står derfor for sig selv nederst
+  $('#ai-list').innerHTML = state.info.services.map((s, i, all) => `${i && s.group !== all[i - 1].group ? '<hr />' : ''}
     <div class="host-item ${s.id === state.info.selected ? 'selected' : ''}" data-id="${esc(s.id)}" tabindex="0">
       ${avatar(s)}
       <div class="meta"><div class="name">${esc(s.name)}</div><div class="sub">${esc(hostOf(s.url))}</div></div>
