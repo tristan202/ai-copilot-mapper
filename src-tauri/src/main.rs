@@ -14,7 +14,7 @@ use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, Webv
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 
-// (id, navn, url, gruppe); listen får en streg, hver gang gruppen skifter
+// (id, navn, url, gruppe); gruppens navn er Group<nr> i strings.js
 const BUILTIN: [(&str, &str, &str, u8); 16] = [
     // Alsidige assistenter
     ("gemini", "Gemini", "https://gemini.google.com/", 1),

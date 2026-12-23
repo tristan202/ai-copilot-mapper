@@ -76,6 +76,13 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .side-head span { flex: 1; }
 .side-head .icon-btn { padding: 1px 7px; font-size: 14px; line-height: 20px; }
 #ai-list { flex: 1; overflow-y: auto; padding: 2px 8px 12px; }
+.group { display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.group:hover { background: var(--hover); color: var(--text); }
+.group span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.group svg { width: 12px; height: 12px; }
+.group[aria-expanded="true"] svg { transform: rotate(90deg); }
+/* Den valgte AI ligger i en foldet gruppe */
+.group.current[aria-expanded="false"] { background: var(--raised); color: var(--text); }
 #ai-list hr { border: 0; border-top: 1px solid var(--border); margin: 6px 8px; }
 .host-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; user-select: none; }
 .host-item:hover { background: var(--hover); }

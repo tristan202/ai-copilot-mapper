@@ -15,7 +15,7 @@ const COLORS = { gemini: '#5b8def', chatgpt: '#10a37f', claude: '#d97757', copil
   midjourney: '#3b5b8c', ideogram: '#c2418f', runway: '#5c6370', kling: '#1f8f5f', suno: '#d9480f' };
 
 function loadUi() { try { return JSON.parse(localStorage.getItem('aicm.ui')) || {}; } catch { return {}; } }
-const ui = { sidebar: true, ...loadUi() };
+const ui = { sidebar: true, collapsed: [], ...loadUi() };
 function saveUi() { try { localStorage.setItem('aicm.ui', JSON.stringify(ui)); } catch {} }
 
 const state = { info: null, editing: null, ready: false };
@@ -28,14 +28,34 @@ function avatar(s) {
   return `<span class="avatar" style="background:${color}">${esc(s.name.slice(0, 2))}</span>`;
 }
 
+// Tekstnøgle for tjenestens gruppe (nummeret kommer fra main.rs); egne tjenester har intet nummer
+const groupOf = (s) => 'Group' + (s.group || 'Own');
+
 function renderList() {
-  // Egne tjenester har ingen gruppe og står derfor for sig selv nederst
-  $('#ai-list').innerHTML = state.info.services.map((s, i, all) => `${i && s.group !== all[i - 1].group ? '<hr />' : ''}
+  const item = (s) => `
     <div class="host-item ${s.id === state.info.selected ? 'selected' : ''}" data-id="${esc(s.id)}" tabindex="0">
       ${avatar(s)}
       <div class="meta"><div class="name">${esc(s.name)}</div><div class="sub">${esc(hostOf(s.url))}</div></div>
       <button class="edit" data-edit="${esc(s.id)}" title="${esc(plain('BtnEdit'))}" aria-label="${esc(plain('BtnEdit'))}">✎</button>
-    </div>`).join('');
+    </div>`;
+  const all = state.info.services;
+  $('#ai-list').innerHTML = [...new Set(all.map(groupOf))].map((g) => {
+    const open = !ui.collapsed.includes(g);
+    return `
+    <button type="button" class="group ${g === groupOf(current()) ? 'current' : ''}" data-group="${g}" aria-expanded="${open}" title="${esc(tr(g))}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg><span>${esc(tr(g))}</span>
+    </button>
+    <div ${open ? '' : 'hidden'}>${all.filter((s) => groupOf(s) === g).map(item).join('')}</div>`;
+  }).join('<hr />');
+}
+
+function toggleGroup(btn) {
+  const g = btn.dataset.group;
+  const open = ui.collapsed.includes(g);
+  ui.collapsed = open ? ui.collapsed.filter((x) => x !== g) : [...ui.collapsed, g];
+  saveUi();
+  btn.setAttribute('aria-expanded', open);
+  btn.nextElementSibling.hidden = !open;
 }
 
 function renderFoot() {
@@ -254,6 +274,8 @@ async function saveEditor() {
   await api.setExternal(id, f.external.checked);
   state.info = unwrap(await api.info());
   closeEditor();
+  ui.collapsed = ui.collapsed.filter((g) => g !== groupOf(state.info.services.find((s) => s.id === id))); // vis det gemte
+  saveUi();
   select(id);
 }
 
@@ -316,6 +338,8 @@ function wire() {
   $('#ai-list').addEventListener('click', (e) => {
     const ed = e.target.closest('[data-edit]');
     if (ed) { openEditor(state.info.services.find((s) => s.id === ed.dataset.edit)); return; }
+    const gr = e.target.closest('[data-group]');
+    if (gr) { toggleGroup(gr); return; }
     const it = e.target.closest('.host-item');
     if (it) select(it.dataset.id, true);
   });
